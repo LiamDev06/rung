@@ -20,6 +20,8 @@
         <exclude name="MissingSerialVersionUID"/>
         <!-- Not needed unless handling locale-sensitive text like Turkish -->
         <exclude name="UseLocaleWithCaseConversions"/>
+        <!-- Takes a helper such as TestDatabases for a test, going by its name -->
+        <exclude name="TestClassWithoutTestCases"/>
     </rule>
 
     <rule ref="category/java/codestyle.xml">
@@ -67,6 +69,14 @@
     <rule ref="category/java/design.xml/CyclomaticComplexity">
         <properties>
             <property name="methodReportLevel" value="20" />
+        </properties>
+    </rule>
+
+    <!-- A test reads best with its values written out where they are used -->
+    <rule ref="category/java/errorprone.xml/AvoidDuplicateLiterals">
+        <properties>
+            <property name="violationSuppressXPath"
+                      value="./ancestor::CompilationUnit[ImportDeclaration[starts-with(@ImportedName, 'org.junit.')]]"/>
         </properties>
     </rule>
 

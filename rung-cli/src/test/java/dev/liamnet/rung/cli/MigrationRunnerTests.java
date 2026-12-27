@@ -9,6 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine;
 import picocli.CommandLine.ParseResult;
 
@@ -106,6 +108,22 @@ class MigrationRunnerTests {
         assertThat(execute("validate", "--dir", dir.toString())).isZero();
         assertThat(execute("validate", "--dir", dir.toString(), "--strict")).isEqualTo(1);
         assertThat(output.toString()).contains("warning [widget]");
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "postgres://bob:s3cret@localhost:1/db",
+                "jdbc:postgres://bob:s3cret@localhost:1/db",
+                "jdbc:postgresql://bob:s3cret@localhost:1/db",
+                "jdbc:postgresql://bob:s3cret@localhost/db",
+                "jdbc:postgresql://localhost:bad/db?user=bob&password=s3cret"
+            })
+    void anUnusableUrlFailsWithoutShowingItsPassword(final String url, @TempDir final Path dir) throws IOException {
+        write(dir, "widget/migrations/V001__create_widget.sql", PAIRED);
+
+        assertThat(execute("status", "--dir", dir.toString(), "--url", url)).isEqualTo(1);
+        assertThat(output.toString()).contains("database URL").doesNotContain("s3cret");
     }
 
     private static void write(final Path root, final String relativePath, final String content) throws IOException {
